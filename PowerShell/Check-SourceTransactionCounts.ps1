@@ -62,26 +62,46 @@ function Get-TransactionRowCount($ws, $anchorCol, $headerRow) {
   return $count
 }
 
+# Excel COM can be busy right after closing a large workbook: Open() then
+# returns $null (or throws RPC_E_CALL_REJECTED 0x80010001) with no dialog.
+# Retry with backoff instead of failing the whole gate (found 2026-11-27).
+function Open-ReadOnly($excel, $path) {
+  for ($attempt = 1; $attempt -le 4; $attempt++) {
+    try {
+      $wb = $excel.Workbooks.Open($path, [Type]::Missing, $true)
+      if ($null -ne $wb) { return $wb }
+    } catch { }
+    Start-Sleep -Milliseconds (800 * $attempt)
+  }
+  throw "Could not open (read-only) after 4 attempts: $path"
+}
+function Close-WB($wb) {
+  for ($attempt = 1; $attempt -le 4; $attempt++) {
+    try { $wb.Close($false); return } catch { }
+    Start-Sleep -Milliseconds (800 * $attempt)
+  }
+}
+
 $excel = New-Object -ComObject Excel.Application
 $excel.Visible = $false
 $excel.DisplayAlerts = $false
 try {
   $results = @()
 
-  $wb = $excel.Workbooks.Open($IvrPath, [Type]::Missing, $true)
+  $wb = Open-ReadOnly $excel $IvrPath
   $ws = $wb.Worksheets.Item("Page1")
   $results += [PSCustomObject]@{ File = "IVR032.xlsx"; Sheet = "Page1"; Rows = Get-TransactionRowCount $ws 1 1 }
-  $wb.Close($false)
+  Close-WB $wb
 
-  $wb = $excel.Workbooks.Open($SalesCommPath, [Type]::Missing, $true)
+  $wb = Open-ReadOnly $excel $SalesCommPath
   $ws = $wb.Worksheets.Item("Combined")
   $results += [PSCustomObject]@{ File = "Sales & Commission Report-MTC.xlsx"; Sheet = "Combined"; Rows = Get-TransactionRowCount $ws 1 1 }
-  $wb.Close($false)
+  Close-WB $wb
 
-  $wb = $excel.Workbooks.Open($PurchaseCommPath, [Type]::Missing, $true)
+  $wb = Open-ReadOnly $excel $PurchaseCommPath
   $ws = $wb.Worksheets.Item("Combined")
   $results += [PSCustomObject]@{ File = "EPI_Purchase Commission Combined.xlsx"; Sheet = "Combined"; Rows = Get-TransactionRowCount $ws 2 1 }
-  $wb.Close($false)
+  Close-WB $wb
 
   Write-Output "Transaction row counts (title + blank rows excluded):"
   $results | ForEach-Object { Write-Output ("  {0,-42} [{1}] : {2}" -f $_.File, $_.Sheet, $_.Rows) }

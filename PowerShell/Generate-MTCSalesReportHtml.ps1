@@ -491,7 +491,7 @@ function Export-FlatTable($ws, $headerRow, $dataStartRow, $lastCol, $fileName, $
   # Excel's own total row is a real row in the sheet, but mixed into a
   # sortable table it lands wherever its (largest) value falls - which put it
   # straight at the top once this page defaulted to a high-to-low sort. Its
-  # label here is the Chinese "總計"; built from codepoints rather than typed
+  # label here is the Chinese "Grand Total"; built from codepoints rather than typed
   # as a literal because this .ps1 has no BOM, and Windows PowerShell 5.1 can
   # silently misdecode a literal non-ASCII character in an unBOM'd script
   # using the system codepage, leaving the comparison never matching at all.
@@ -682,7 +682,7 @@ function Export-FamilyCategoryMap($excel, $fileName) {
 # The Domestic workbook's real filename contains EN-DASH (U+2013) and EM-DASH
 # (U+2014) characters: hardcoded as a literal in this no-BOM .ps1, Windows
 # PowerShell 5.1 misdecodes it under the system codepage and would silently
-# miss the file (the exact bug class already guarded for "總計" above), so it
+# miss the file (the exact bug class already guarded for "Grand Total" above), so it
 # is resolved by wildcard instead.
 # Prefer the Domestic/ subfolder (canonical SOP location); fall back to project
 # root for older layouts. Newest write wins if several copies exist.

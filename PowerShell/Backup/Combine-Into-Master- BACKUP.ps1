@@ -3,13 +3,13 @@
 
   Takes the Step 6 output ("MTC_Import_Rows.xlsx", up to 4 tabs: MTC Sales Details,
   Exchange Rate, Net Selling Price, PO comm) and merges it into a NEW copy of the
-  master workbook using real Excel automation (COM) — never the original file, and
-  never a JS re-serialization — so pivot tables, XLOOKUP formulas, and formatting
+  master workbook using real Excel automation (COM) -- never the original file, and
+  never a JS re-serialization -- so pivot tables, XLOOKUP formulas, and formatting
   elsewhere in the workbook are untouched.
 
   For each append-style sheet: FillDown extends every column's formula from the
   template (last existing) row, then each known "raw data" column is individually
-  overwritten with the real per-row values from the import file — column by column,
+  overwritten with the real per-row values from the import file -- column by column,
   not via PasteSpecial's SkipBlanks (which doesn't marshal reliably over COM from
   PowerShell and silently pastes over everything instead of skipping blanks).
 
