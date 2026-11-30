@@ -4361,7 +4361,9 @@ const combinedHtml = `<!doctype html>
   }
   var signedIn = false;
   try { signedIn = sessionStorage.getItem(SESSION_KEY) === 'MTC'; } catch (e) {}
-  if (signedIn) unlockReport();
+  // The Worker already checked the access code before sending this file.
+  // The box below remains for a local file:// copy.
+  if (location.protocol !== 'file:' || signedIn) unlockReport();
   form.addEventListener('submit', function (event) {
     event.preventDefault();
     if (String(input.value || '').trim().toUpperCase() !== 'MTC') {
