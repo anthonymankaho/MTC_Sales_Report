@@ -291,6 +291,22 @@ var I18N = {
     ctxAllCust: 'All customers', ctxAllVend: 'All vendors', ctxAllCountry: 'All countries',
     ctxCustWord: 'customers', ctxVendWord: 'vendors', ctxCountryWord: 'countries',
     ctxDomestic: '2026 snapshot', ctxForecast: 'Outstanding orders',
+    ctxYearWord: 'YEAR',
+    ctxTotalNo2027: '2027 outstanding is not included',
+    fcRankKicker: 'Forecast ranking',
+    fcRankNote: 'Whole-year ranking for the 2026 estimate. Each table sorts on its own: click 2026 outstanding or 2027 outstanding. 2026 estimated = 2026 shipped + outstanding that ships in 2026. 2027 is not inside that estimate. Customer, vendor and country filters apply. Year and month do not change these tables. Shipped Exhibits 4 and 5 stay on shipped amounts.',
+    fcRankCustomer: 'Customer',
+    fcRankVendor: 'Vendor',
+    fcRankCustomerTitle: 'Customers — forecast sales',
+    fcRankVendorTitle: 'Vendors — forecast cost',
+    fcRankOut2026: '2026 outstanding',
+    fcRankOut2027: '2027 outstanding',
+    fcRankEst2026: '2026 estimated',
+    fcRankCustomerBasis: 'Customer side is Sales USD. 2026 estimated = 2026 shipped Net Sales + 2026 outstanding sales. Click a name or a year amount to open Forecast Data.',
+    fcRankVendorBasis: 'Vendor side is cost. 2026 estimated = 2026 shipped Net Cost + 2026 outstanding Prime USD. Forecast has no commission. Click a name or a year amount to open Forecast Data.',
+    fcRankTotal: 'Total',
+    fcRankNames: '{n} names',
+    fcRankDrill: 'Open these outstanding rows in Forecast Data',
     introExRate: 'The Platinum Buy Rate table used to convert every foreign-currency figure in this report to USD.',
     introYoyCustomers: '2026 vs 2025 by customer, with a Total Index above the table - click any name, country or number to see the transactions behind it.',
     introYoyFabrication: 'The same year-over-year comparison as the Customers tab, grouped by Fabrication Code.',
@@ -365,6 +381,22 @@ ${ACTION_EN_JS}
     ctxAllCust: '所有客戶', ctxAllVend: '所有供應商', ctxAllCountry: '所有國家',
     ctxCustWord: '個客戶', ctxVendWord: '個供應商', ctxCountryWord: '個國家',
     ctxDomestic: '2026 快照', ctxForecast: '未出貨訂單',
+    ctxYearWord: '年',
+    ctxTotalNo2027: '2027 未出貨不計入合計',
+    fcRankKicker: '預測排序',
+    fcRankNote: '2026 估計全年的排序。兩張表各自排序：點 2026 未出貨或 2027 未出貨。2026 估計 = 2026 已出貨 + Ship By Date 在 2026 的未出貨。2027 不計入該估計。客戶、供應商、國家篩選有效。年度與月份不改變這兩張表。已出貨的圖表 4 與圖表 5 仍按已出貨金額排序。',
+    fcRankCustomer: '客戶',
+    fcRankVendor: '供應商',
+    fcRankCustomerTitle: '客戶 — 預測銷售',
+    fcRankVendorTitle: '供應商 — 預測成本',
+    fcRankOut2026: '2026 未出貨',
+    fcRankOut2027: '2027 未出貨',
+    fcRankEst2026: '2026 估計',
+    fcRankCustomerBasis: '客戶方為 Sales USD。2026 估計 = 2026 已出貨 Net 銷售 + 2026 未出貨銷售。點名稱或年份金額可開啟預測資料。',
+    fcRankVendorBasis: '供應商方為成本。2026 估計 = 2026 已出貨 Net 成本 + 2026 未出貨 Prime USD。預測尚未含佣金。點名稱或年份金額可開啟預測資料。',
+    fcRankTotal: '合計',
+    fcRankNames: '{n} 個名稱',
+    fcRankDrill: '在預測資料開啟這些未出貨列',
     introExRate: '用於將本報表所有外幣數字換算為 USD 的白金買入匯率表。',
     introYoyCustomers: '依客戶呈現 2026 對比 2025，表格上方附總計指標 — 點擊任何名稱、國家或數字可查看其背後的交易明細。',
     introYoyFabrication: '與客戶頁籤相同的年度比較邏輯，改依加工代碼分組。',
@@ -584,6 +616,24 @@ table.dataTable td, table.dataTable th, .dom-memo .v, .summary-bar, .kpi .weight
 table.dataTable thead th { border-bottom: 1px solid var(--border); }
 .summary-bar { font-weight: 600; }
 .page-intro { margin: 0 0 16px 0; }
+.fc-rank { margin: 4px 0 16px; }
+.fc-rank-grid { display: flex; flex-wrap: wrap; gap: 16px; }
+.fc-rank-grid .chart-box { flex: 1 1 480px; min-width: 420px; }
+.fc-rank-basis { font-size: 11px; color: var(--text-muted); margin: 0 0 8px; line-height: 1.45; }
+.fc-rank-scroll { max-height: 360px; overflow: auto; }
+.fc-rank table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.fc-rank th, .fc-rank td { padding: 4px 8px; border-bottom: 1px solid var(--border-light); vertical-align: top; }
+.fc-rank th { position: sticky; top: 0; background: var(--card-bg); z-index: 1; font-size: 10px; letter-spacing: .04em; text-transform: uppercase; color: var(--text-muted); cursor: pointer; font-weight: 700; text-align: right; }
+.fc-rank th.fc-name, .fc-rank td.fc-name { text-align: left; }
+.fc-rank td.num, .fc-rank tfoot td { text-align: right; font-variant-numeric: tabular-nums; }
+.fc-rank th.sort-on { color: var(--accent); }
+.fc-rank tfoot td { position: sticky; bottom: 0; background: var(--hover-bg); font-weight: 700; border-top: 2px solid var(--border); }
+.fc-rank td.drill { cursor: pointer; color: var(--accent); }
+.fc-rank tbody tr:hover td { background: var(--hover-bg); }
+#ctx-forecast, #ctx-total { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
+.ctx-year-line { display: block; line-height: 1.35; }
+#ctx-total .ctx-year-line { font-size: 12px; font-weight: 600; color: var(--text-muted); }
+.kpis-forecast .fc-years { display: block; white-space: pre-line; line-height: 1.35; }
 `;
 
 // Reusable multi-select widget JS (All / one / multi), identical contract on every tab that uses it.
@@ -632,7 +682,10 @@ function createMultiSelect(containerId, values, onChange, defaultSelected) {
   function updateToggleText() {
     if (selected.size === 0 || selected.size === values.length) toggle.textContent = 'All ▾';
     else if (selected.size === 1) toggle.textContent = Array.from(selected)[0] + ' ▾';
-    else toggle.textContent = selected.size + ' selected ▾';
+    else {
+      var labels = Array.from(selected).join(', ');
+      toggle.textContent = (labels.length <= 28 ? labels : selected.size + ' selected') + ' ▾';
+    }
   }
   allCb.addEventListener('change', function () {
     checkboxes.forEach(function (cb) { cb.checked = allCb.checked; });
@@ -1519,8 +1572,15 @@ const salesIdx = COL['Net_Sales_USD'];
 const costIdx = resolveColumnIndex(['Ttl PO USD', 'Matl_USD']);
 const marginIdx = resolveColumnIndex(['TTL PO NET CONT USD', 'Net_Cont_USD']);
 
+function canonicalYearLabel(value) {
+  if (value === null || value === undefined || value === '') return '';
+  if (typeof value === 'number' && Number.isFinite(value)) return String(Math.trunc(value));
+  const text = String(value).trim();
+  if (/^\d{4}\.0+$/.test(text)) return text.slice(0, 4);
+  return text;
+}
 const dashRows = dataSheet.rows.map(r => [
-  typeof r[yearIdx] === 'number' ? String(r[yearIdx]) : r[yearIdx],
+  canonicalYearLabel(r[yearIdx]),
   r[monthIdx], r[custIdx], r[vendIdx], r[countryIdx],
   typeof r[salesIdx] === 'number' ? r[salesIdx] : 0,
   typeof r[costIdx] === 'number' ? r[costIdx] : 0,
@@ -1544,7 +1604,7 @@ if (forecastSheet && Array.isArray(forecastSheet.rows)) {
         fCountry = fi('Cust_Countries'), fSales = fi('Sales_USD'), fCost = fi('Prime_USD'),
         fMargin = fi('Gross_Cont_USD'), fOrigin = fi('Vendor Country');
   forecastRows = forecastSheet.rows.map(r => [
-    typeof r[fYear] === 'number' ? String(r[fYear]) : (r[fYear] || ''),
+    canonicalYearLabel(r[fYear]),
     r[fMonth], r[fCust], r[fVend], r[fCountry],
     typeof r[fSales] === 'number' ? r[fSales] : 0,
     typeof r[fCost] === 'number' ? r[fCost] : 0,
@@ -1557,23 +1617,29 @@ if (forecastSheet && Array.isArray(forecastSheet.rows)) {
 }
 const forecastRowsJsonStr = neutralize(JSON.stringify(forecastRows));
 
-const yearValues = Array.from(new Set(dashRows.map(r => r[0]))).filter(Boolean).sort();
-const monthValues = Array.from(new Set(dashRows.map(r => r[1]))).filter(Boolean).sort();
+const shippedYearValues = Array.from(new Set(dashRows.map(r => r[0]))).filter(Boolean).sort();
+const shippedMonthValues = Array.from(new Set(dashRows.map(r => r[1]))).filter(Boolean).sort();
+// Forecast outstanding rows run into the next calendar year (2027). The Year
+// control has to list those years or the Forecast index cannot be scoped to them.
+const yearValues = Array.from(new Set(shippedYearValues.concat(forecastRows.map(r => r[0])))).filter(Boolean).sort();
+const forecastMonthValues = Array.from(new Set(forecastRows.map(r => r[1]))).filter(Boolean).sort();
+const monthValues = Array.from(new Set(shippedMonthValues.concat(forecastMonthValues))).filter(Boolean).sort();
+const defaultYearSelection = ['2026', '2027'].filter(year => yearValues.includes(year));
 const custValues = Array.from(new Set(dashRows.map(r => r[2]))).filter(Boolean).sort();
 const vendValues = Array.from(new Set(dashRows.map(r => r[3]))).filter(Boolean).sort();
 const countryValues = Array.from(new Set(dashRows.map(r => r[4]))).filter(Boolean).sort();
 // Display name of the REPORT (user decision 2026-11-09: the deliverable now
 // covers sales, margin, purchase and domestic - "Performance", not "Sales".
 // File and repo names intentionally keep the historic MTC Sales Report slug.)
-const reportTitle = monthValues.length
-  ? 'MTC Performance Report - ' + monthValues[0] + (monthValues.length > 1 ? ' to ' + monthValues[monthValues.length - 1] : '')
+const reportTitle = shippedMonthValues.length
+  ? 'MTC Performance Report - ' + shippedMonthValues[0] + (shippedMonthValues.length > 1 ? ' to ' + shippedMonthValues[shippedMonthValues.length - 1] : '')
   : 'MTC Performance Report';
 // Consulting convention: every tab ends with a source line (island filename +
 // report period + FX basis). These are the shared pieces; the per-tab island
 // names are passed at each call site. Language-neutral by design (filenames
 // and yyyy-mm dates read the same in EN and 中文 modes).
-const reportPeriodRange = monthValues.length
-  ? 'Report period ' + monthValues[0] + (monthValues.length > 1 ? ' to ' + monthValues[monthValues.length - 1] : '')
+const reportPeriodRange = shippedMonthValues.length
+  ? 'Report period ' + shippedMonthValues[0] + (shippedMonthValues.length > 1 ? ' to ' + shippedMonthValues[shippedMonthValues.length - 1] : '')
   : 'Report period FY2025-FY2026';
 const FX_SOURCE = 'FX: Platinum Buy Rate per the Exchange Rate tab (exrate_usd.json)';
 // The Domestic islands are LOADED here (moved up verbatim from their old spot
@@ -1852,10 +1918,18 @@ ${MCKINSEY_CSS}
 </div>
 <div class="kpi-row-label"><span data-i18n="rowForecast">Forecast</span><span class="kpi-row-context" id="ctx-forecast"></span></div>
 <div class="kpis kpis-forecast">
-  <div class="kpi"><div class="label" data-i18n="kpiNetSales">Net Sales (USD)</div><div class="value" id="fc-sales">-</div></div>
-  <div class="kpi"><div class="label" data-i18n="kpiNetCost">Net Cost (USD)</div><div class="value" id="fc-cost">-</div></div>
-  <div class="kpi"><div class="label" data-i18n="kpiNetMargin">Net Margin (USD)</div><div class="value" id="fc-margin">-</div></div>
-  <div class="kpi"><div class="label" data-i18n="kpiNetMarginPct">Net Margin %</div><div class="value" id="fc-marginpct">-</div><div class="kpi-sub" data-i18n="kpiForecastNote">Net = Gross (no commission yet)</div></div>
+  <div class="kpi"><div class="label" data-i18n="kpiNetSales">Net Sales (USD)</div><div class="value" id="fc-sales">-</div><div class="kpi-sub fc-years" id="fc-sales-years"></div></div>
+  <div class="kpi"><div class="label" data-i18n="kpiNetCost">Net Cost (USD)</div><div class="value" id="fc-cost">-</div><div class="kpi-sub fc-years" id="fc-cost-years"></div></div>
+  <div class="kpi"><div class="label" data-i18n="kpiNetMargin">Net Margin (USD)</div><div class="value" id="fc-margin">-</div><div class="kpi-sub fc-years" id="fc-margin-years"></div></div>
+  <div class="kpi"><div class="label" data-i18n="kpiNetMarginPct">Net Margin %</div><div class="value" id="fc-marginpct">-</div><div class="kpi-sub fc-years" id="fc-marginpct-years"></div><div class="kpi-sub" data-i18n="kpiForecastNote">Net = Gross (no commission yet)</div></div>
+</div>
+<div class="fc-rank" id="fcRank">
+  <div class="kpi-row-label"><span data-i18n="fcRankKicker">Forecast ranking</span></div>
+  <p class="page-intro" data-i18n="fcRankNote">Whole-year ranking for the 2026 estimate. Each table sorts on its own: click 2026 outstanding or 2027 outstanding. 2026 estimated = 2026 shipped + outstanding that ships in 2026. 2027 is not inside that estimate. Customer, vendor and country filters apply. Year and month do not change these tables. Shipped Exhibits 4 and 5 stay on shipped amounts.</p>
+  <div class="fc-rank-grid">
+    <div class="chart-box" id="fcRankCustomer"></div>
+    <div class="chart-box" id="fcRankVendor"></div>
+  </div>
 </div>
 <div class="globe-section" id="globeSection">
   <div class="globe-head">
@@ -2043,9 +2117,11 @@ Chart.register({
   }
 });
 
-// Year defaults to 2026 only on first load, per requirement - every chart and
-// KPI starts scoped to the current year, not all-time, until the user widens it.
-var msYear = createMultiSelect('ms-year', YEAR_VALUES, onFilterChange, YEAR_VALUES.indexOf('2026') >= 0 ? ['2026'] : []);
+// Opening selection is the shipped year plus the forecast year when both exist
+// (2026 and 2027). Shipped charts stay on 2026 because there are no 2027
+// shipped rows. The Forecast index includes 2027 instead of leaving it out
+// of the Year list. 2025 stays available and unchecked, as before.
+var msYear = createMultiSelect('ms-year', YEAR_VALUES, onFilterChange, ${JSON.stringify(defaultYearSelection)});
 var msMonth = createMultiSelect('ms-month', MONTH_VALUES, onFilterChange);
 var msCust = createMultiSelect('ms-cust', CUST_VALUES, onFilterChange);
 var msVend = createMultiSelect('ms-vend', VEND_VALUES, onFilterChange);
@@ -2151,10 +2227,11 @@ function renderKpis() {
 }
 // ---- 4-section Dashboard index (2026-11-25): Total / Shipped / Domestic /
 // Forecast. Shipped = filter-reactive lastRows (renderKpis above). Forecast =
-// FROWS filtered by the SAME multiselects. Domestic = static derived-USD
-// snapshot; MTC commission is an EARNING (gain), not a cost (user decision),
-// so it contributes to margin, never to cost. The section checkboxes gate
-// ONLY the Total row. Charts/globe below remain Shipped-based.
+// FROWS filtered by the SAME multiselects, including Year, so 2027 can be
+// shown on its own. Domestic = static derived-USD snapshot; MTC commission
+// is an EARNING (gain), not a cost (user decision), so it contributes to
+// margin, never to cost. The section checkboxes gate ONLY the Total row.
+// Charts/globe below remain Shipped-based.
 function getFilteredF() {
   var selYear = msYear.getSelected(), selMonth = msMonth.getSelected(), selCust = msCust.getSelected(),
       selVend = msVend.getSelected(), selCountry = msCountry.getSelected();
@@ -2174,23 +2251,47 @@ function setKpi(prefix, sales, cost, margin) {
   var me = document.getElementById(prefix + '-margin'); if (me) me.textContent = fmt(margin);
   var pe = document.getElementById(prefix + '-marginpct'); if (pe) pe.textContent = sales ? (margin / sales * 100).toFixed(1) + '%' : '-';
 }
+function forecastYearLine(rows, field) {
+  var by = {};
+  rows.forEach(function (r) {
+    var y = String(r[0] || '');
+    if (!y) return;
+    if (!by[y]) by[y] = { sales: 0, cost: 0, margin: 0 };
+    by[y].sales += r[5]; by[y].cost += r[6]; by[y].margin += r[7];
+  });
+  return Object.keys(by).sort().map(function (y) {
+    var b = by[y];
+    if (field === 'pct') return y + ' ' + t('ctxYearWord') + '  ' + (b.sales ? (b.margin / b.sales * 100).toFixed(1) + '%' : '-');
+    return y + ' ' + t('ctxYearWord') + '  ' + fmt(b[field]);
+  }).join('\\n');
+}
 function renderSectionKpis() {
   var shipped = sumRows(lastRows);
-  // Forecast is a forward-looking outstanding snapshot (2026-10 .. 2027-06):
-  // show the FULL forecast regardless of the Year/Month filters (like the
-  // Domestic snapshot), so Total Performance reflects the whole commitment.
-  var fc = sumRows(FROWS);
+  // Forecast follows Year as well as the other filters. The opening selection
+  // includes 2027, and each box names that year's amount under the total.
+  var fcRows = getFilteredF();
+  var fc = sumRows(fcRows);
   var dom = DOM_MEMO ? { sales: DOM_MEMO.sales || 0, comm: DOM_MEMO.comm || 0 } : { sales: 0, comm: 0 };
   var dc = document.getElementById('dom-comm'); if (dc) dc.textContent = DOM_MEMO ? fmt(dom.comm) : '-';
   var dm = document.getElementById('dom-margin'); if (dm) dm.textContent = DOM_MEMO ? fmt(dom.comm) : '-';
   var da = document.getElementById('dom-asof'); if (da && DOM_MEMO) da.textContent = DOM_MEMO.asOf || '-';
   setKpi('fc', fc.sales, fc.cost, fc.margin);
+  var salesYears = document.getElementById('fc-sales-years');
+  var costYears = document.getElementById('fc-cost-years');
+  var marginYears = document.getElementById('fc-margin-years');
+  var pctYears = document.getElementById('fc-marginpct-years');
+  if (salesYears) salesYears.textContent = forecastYearLine(fcRows, 'sales');
+  if (costYears) costYears.textContent = forecastYearLine(fcRows, 'cost');
+  if (marginYears) marginYears.textContent = forecastYearLine(fcRows, 'margin');
+  if (pctYears) pctYears.textContent = forecastYearLine(fcRows, 'pct');
   var incS = document.getElementById('sec-shipped').checked,
       incF = document.getElementById('sec-forecast').checked,
       incD = document.getElementById('sec-domestic').checked;
   var ts = 0, tc = 0, tm = 0;
   if (incS) { ts += shipped.sales; tc += shipped.cost; tm += shipped.margin; }
-  if (incF) { ts += fc.sales; tc += fc.cost; tm += fc.margin; }
+  // 2027 outstanding stays on the Forecast row. It is not part of Total Performance.
+  var fcInTotal = sumRows(fcRows.filter(function (r) { return String(r[0]) !== '2027'; }));
+  if (incF) { ts += fcInTotal.sales; tc += fcInTotal.cost; tm += fcInTotal.margin; }
   // Domestic = MTC commission EARNING only (not the domestic companies' revenue):
   // commission adds to Total Net Sales and Net Margin, never to cost (user 11-26).
   if (incD) { ts += dom.comm; tc += 0; tm += dom.comm; }
@@ -2220,13 +2321,47 @@ function renderRowContext() {
   var ctx = periodLabel(months) + ' · ' + ctxSel(msCust.getSelected(), 'ctxAllCust', 'ctxCustWord') +
     ' · ' + ctxSel(msVend.getSelected(), 'ctxAllVend', 'ctxVendWord') +
     ' · ' + ctxSel(msCountry.getSelected(), 'ctxAllCountry', 'ctxCountryWord');
-  var ct = document.getElementById('ctx-total'); if (ct) ct.textContent = ctx;
+  var ct = document.getElementById('ctx-total');
+  if (ct) {
+    ct.textContent = '';
+    var main = document.createElement('span');
+    main.textContent = ctx;
+    ct.appendChild(main);
+    if (getFilteredF().some(function (r) { return String(r[0]) === '2027'; })) {
+      var note = document.createElement('span');
+      note.className = 'ctx-year-line';
+      note.textContent = t('ctxTotalNo2027');
+      ct.appendChild(note);
+    }
+  }
   var cs = document.getElementById('ctx-shipped'); if (cs) cs.textContent = ctx;
   var cd = document.getElementById('ctx-domestic');
   if (cd) cd.textContent = DOM_MEMO ? (t('ctxDomestic') + ' · ' + t('domAsOf') + ' ' + DOM_MEMO.asOf) : t('ctxDomestic');
-  var fmonths = Array.from(new Set(FROWS.map(function (r) { return r[1]; }))).filter(Boolean).sort();
+  var byForecastYear = {};
+  getFilteredF().forEach(function (r) {
+    var y = String(r[0] || '');
+    if (!y || !r[1]) return;
+    if (!byForecastYear[y]) byForecastYear[y] = {};
+    byForecastYear[y][r[1]] = true;
+  });
   var cf = document.getElementById('ctx-forecast');
-  if (cf) cf.textContent = t('ctxForecast') + ' · Ship By Date ' + periodLabel(fmonths);
+  if (cf) {
+    cf.textContent = '';
+    var years = Object.keys(byForecastYear).sort();
+    if (!years.length) {
+      var empty = document.createElement('span');
+      empty.className = 'ctx-year-line';
+      empty.textContent = t('ctxForecast');
+      cf.appendChild(empty);
+    }
+    years.forEach(function (y) {
+      var months = Object.keys(byForecastYear[y]).sort();
+      var line = document.createElement('span');
+      line.className = 'ctx-year-line';
+      line.textContent = y + ' ' + t('ctxYearWord') + ' · ' + t('ctxForecast') + ' · Ship By Date ' + periodLabel(months);
+      cf.appendChild(line);
+    });
+  }
 }
 ['sec-shipped', 'sec-forecast', 'sec-domestic'].forEach(function (id) {
   var el = document.getElementById(id);
@@ -2531,6 +2666,148 @@ function renderCategoryChart(opts) {
   });
 }
 
+// Forecast ranking (Peggy 2026-11-30): customer and vendor tables sort on
+// 2026 outstanding and 2027 outstanding separately. 2026 estimated is shipped
+// 2026 plus outstanding that ships in 2026 only. Year and month filters do
+// not move these tables — the columns are the whole-year figures. Customer,
+// vendor and country filters still apply. Exhibits 4 and 5 stay on shipped.
+var fcRankSort = {
+  customer: { key: 'out2026', dir: -1 },
+  vendor: { key: 'out2026', dir: -1 }
+};
+function fcRankRows(side) {
+  var nameIdx = side === 'customer' ? 2 : 3;
+  var valIdx = side === 'customer' ? 5 : 6;
+  var selCust = msCust.getSelected(), selVend = msVend.getSelected(), selCountry = msCountry.getSelected();
+  var map = {};
+  function bucket(name) {
+    var k = name == null ? '' : String(name);
+    if (!map[k]) map[k] = { name: k || '—', shipped2026: 0, out2026: 0, out2027: 0 };
+    return map[k];
+  }
+  function pass(r) {
+    return matchesFilter(r[2], selCust) && matchesFilter(r[3], selVend) && matchesFilter(r[4], selCountry);
+  }
+  ROWS.forEach(function (r) {
+    if (String(r[0]) !== '2026' || !pass(r)) return;
+    bucket(r[nameIdx]).shipped2026 += (typeof r[valIdx] === 'number' ? r[valIdx] : 0);
+  });
+  FROWS.forEach(function (r) {
+    if (!pass(r)) return;
+    var y = String(r[0]);
+    var b = bucket(r[nameIdx]);
+    var v = typeof r[valIdx] === 'number' ? r[valIdx] : 0;
+    if (y === '2026') b.out2026 += v;
+    else if (y === '2027') b.out2027 += v;
+  });
+  var rows = Object.keys(map).map(function (k) {
+    var b = map[k];
+    b.est2026 = b.shipped2026 + b.out2026;
+    return b;
+  }).filter(function (b) { return b.shipped2026 || b.out2026 || b.out2027; });
+  var sort = fcRankSort[side];
+  rows.sort(function (a, b) {
+    var d = (a[sort.key] - b[sort.key]) * sort.dir;
+    if (d) return d;
+    return String(a.name).localeCompare(String(b.name));
+  });
+  return rows;
+}
+function drillForecastRank(side, name, year) {
+  if (!name || name === '—') return;
+  var filters = {};
+  filters[side === 'customer' ? 'Cust_name' : 'VEND_NAME'] = name;
+  if (year) filters.Year = year;
+  window.parent.postMessage({ type: 'mtcDrilldown', targetTab: 'Forecast Data', filters: filters }, '*');
+}
+function renderForecastRankSide(side, hostId) {
+  var host = document.getElementById(hostId);
+  if (!host) return;
+  host.textContent = '';
+  var rows = fcRankRows(side);
+  var sort = fcRankSort[side];
+  var title = document.createElement('div');
+  title.className = 'exhibit-kicker';
+  title.textContent = t(side === 'customer' ? 'fcRankCustomerTitle' : 'fcRankVendorTitle');
+  host.appendChild(title);
+  var basis = document.createElement('p');
+  basis.className = 'fc-rank-basis';
+  basis.textContent = t(side === 'customer' ? 'fcRankCustomerBasis' : 'fcRankVendorBasis');
+  host.appendChild(basis);
+  var cols = [
+    { key: 'name', cls: 'fc-name', labelKey: side === 'customer' ? 'fcRankCustomer' : 'fcRankVendor' },
+    { key: 'out2026', cls: 'num', labelKey: 'fcRankOut2026' },
+    { key: 'out2027', cls: 'num', labelKey: 'fcRankOut2027' },
+    { key: 'est2026', cls: 'num', labelKey: 'fcRankEst2026' }
+  ];
+  var scroll = document.createElement('div');
+  scroll.className = 'fc-rank-scroll';
+  var table = document.createElement('table');
+  var thead = document.createElement('thead');
+  var hr = document.createElement('tr');
+  cols.forEach(function (col) {
+    var th = document.createElement('th');
+    th.className = col.cls + (sort.key === col.key ? ' sort-on' : '');
+    th.textContent = t(col.labelKey) + (sort.key === col.key ? (sort.dir < 0 ? ' ↓' : ' ↑') : '');
+    th.addEventListener('click', function () {
+      if (sort.key === col.key) sort.dir = -sort.dir;
+      else { sort.key = col.key; sort.dir = col.key === 'name' ? 1 : -1; }
+      renderForecastRankSide(side, hostId);
+    });
+    hr.appendChild(th);
+  });
+  thead.appendChild(hr);
+  table.appendChild(thead);
+  var tbody = document.createElement('tbody');
+  var tot = { out2026: 0, out2027: 0, est2026: 0 };
+  rows.forEach(function (row) {
+    tot.out2026 += row.out2026;
+    tot.out2027 += row.out2027;
+    tot.est2026 += row.est2026;
+    var tr = document.createElement('tr');
+    cols.forEach(function (col) {
+      var td = document.createElement('td');
+      td.className = col.cls;
+      if (col.key === 'name') {
+        td.textContent = row.name;
+        if (row.name && row.name !== '—') {
+          td.className += ' drill';
+          td.title = t('fcRankDrill');
+          td.addEventListener('click', function () { drillForecastRank(side, row.name, ''); });
+        }
+      } else {
+        td.textContent = fmt(row[col.key]);
+        if (col.key !== 'est2026' && row[col.key] && row.name !== '—') {
+          td.className += ' drill';
+          td.title = t('fcRankDrill');
+          td.addEventListener('click', function () {
+            drillForecastRank(side, row.name, col.key === 'out2026' ? '2026' : '2027');
+          });
+        }
+      }
+      tr.appendChild(td);
+    });
+    tbody.appendChild(tr);
+  });
+  table.appendChild(tbody);
+  var tfoot = document.createElement('tfoot');
+  var trT = document.createElement('tr');
+  cols.forEach(function (col) {
+    var td = document.createElement('td');
+    td.className = col.cls;
+    if (col.key === 'name') td.textContent = t('fcRankTotal') + ' · ' + t('fcRankNames').replace('{n}', String(rows.length));
+    else td.textContent = fmt(tot[col.key]);
+    trT.appendChild(td);
+  });
+  tfoot.appendChild(trT);
+  table.appendChild(tfoot);
+  scroll.appendChild(table);
+  host.appendChild(scroll);
+}
+function renderForecastRank() {
+  renderForecastRankSide('customer', 'fcRankCustomer');
+  renderForecastRankSide('vendor', 'fcRankVendor');
+}
 function renderVendor() { renderCategoryChart({ chartKey: 'vendor', elId: 'chartVendor', groupKeyIdx: 3, title: t('vendorTitle'), color: C_SALES, sortTop: 15, type: 'bar', indexAxis: 'y', dataCol: 'VEND_NAME', valIdx: 6, legendKey: 'legendNetCost' }); }
 function renderCustomer() { renderCategoryChart({ chartKey: 'customer', elId: 'chartCustomer', groupKeyIdx: 2, title: t('customerTitle'), color: C_COST, sortTop: 15, type: 'bar', indexAxis: 'y', dataCol: 'Cust_name' }); }
 function renderOrigin() { renderCategoryChart({ chartKey: 'origin', elId: 'chartOrigin', groupKeyIdx: 8, title: t('originTitle'), type: 'pie', dataCol: 'Country of origin' }); }
@@ -2585,6 +2862,7 @@ function render() {
   renderAction();
   renderSalesCostTrend();
   renderMarginTrend();
+  renderForecastRank();
   renderVendor();
   renderCustomer();
   // Globe module (deferred) registers window.globeUpdateHook and sets
@@ -2929,7 +3207,7 @@ function aiContext() {
   var L = [];
   L.push('CURRENT APP: MTC Performance Report - single-file interactive report (NOT MPL_System, NOT the Global Purchase dashboard). Answer only about this MTC report.');
   L.push('UI_LANGUAGE: ' + (currentLang === 'zh' ? 'zh-Hant (reply in Traditional Chinese)' : 'en (reply in English)'));
-  L.push('DATA PERIOD: ' + (MONTH_VALUES[0] || '?') + ' to ' + (MONTH_VALUES[MONTH_VALUES.length - 1] || '?') + '; ledger rows ' + ROWS.length.toLocaleString('en-US') + '; rows under current filters ' + rows.length.toLocaleString('en-US'));
+  L.push('DATA PERIOD: filter months ' + (MONTH_VALUES[0] || '?') + ' to ' + (MONTH_VALUES[MONTH_VALUES.length - 1] || '?') + ' (includes forecast Ship By Date months); shipped ledger rows ' + ROWS.length.toLocaleString('en-US') + '; rows under current filters ' + rows.length.toLocaleString('en-US'));
   L.push('ACTIVE FILTERS: ' + JSON.stringify({ Year: msYear.getSelected(), Month: msMonth.getSelected(), Customer: msCust.getSelected(), Vendor: msVend.getSelected(), Country: msCountry.getSelected() }));
   L.push('KPI UNDER FILTERS: netSalesUsd=' + aiUsd(sales) + ', netCostUsd=' + aiUsd(cost) + ', netMarginUsd=' + aiUsd(margin) + ', marginPct=' + (sales ? (margin / sales * 100).toFixed(1) : '0') + '%; sameMonthsLastYear: sales=' + aiUsd(pS) + ', cost=' + aiUsd(pC) + ', margin=' + aiUsd(pM) + ((pS && sales) ? ', salesYoYpct=' + ((sales - pS) / pS * 100).toFixed(1) : ''));
   if (monthly) L.push('MONTHLY NET SALES (USD): ' + monthly);
@@ -3858,12 +4136,13 @@ const sheetsData = [
 // the handler checks for the parent function first). Missing source file
 // only warns, so a Sales-only rebuild never fails because of it.
 //
-// Forecast cost and total cost are NOT in that Purchase page. Forecast
-// Prime_USD lives only here (forecast_sheet.json: outstanding orders,
+// Forecast cost and the 2026 whole-year total are NOT in that Purchase page.
+// Forecast Prime_USD lives only here (forecast_sheet.json: outstanding orders,
 // Epidueqty, Ship By Date, no commission). injectForecastPurchaseColumn()
-// joins it onto the embedded GROUPS after the verbatim copy and adds
-// Total cost = 2026 PO Price w/comm + forecast cost. A later verbatim
-// re-embed must keep this call — dropping it removes both columns.
+// joins it onto the embedded GROUPS after the verbatim copy.
+// 2026 total = 2026 PO Price w/comm + outstanding that ships in 2026.
+// 2027 outstanding is its own column and is not inside that total.
+// A later verbatim re-embed must keep this call — dropping it removes the columns.
 // It does not recompute 2025/2026 actuals or pctChange.
 const { injectForecastPurchaseColumn, PURCHASE_YTD_SOURCE_FOOT } = require('./purchase_ytd_forecast.js');
 const PURCHASE_HTML_PATH = 'C:\\Users\\User\\Desktop\\MTC Purchase Report Claude\\FIN_MTC_Purchase_Report_html_TEMP_RV1.html';
@@ -3883,7 +4162,9 @@ function extractPurchaseYtdTab() {
   if (!tab) throw new Error('Purchase report HTML has no "purchaseYtd" tab');
   const forecastJoin = injectForecastPurchaseColumn(tab.html, forecastSheet);
   if (forecastJoin.injected) {
-    console.log('Purchase YTD forecast column: Prime_USD ' + forecastJoin.total.toFixed(2)
+    console.log('Purchase YTD forecast: 2026 outstanding ' + forecastJoin.total2026.toFixed(2)
+      + ' + 2027 outstanding ' + forecastJoin.total2027.toFixed(2)
+      + ' = Prime_USD ' + forecastJoin.total.toFixed(2)
       + ' on ' + forecastJoin.groupCount + ' grouped vendors (' + forecastJoin.buckets + ' forecast name/country rows). Unmatched '
       + forecastJoin.unmatchedCount + ' (' + forecastJoin.unmatchedAmount.toFixed(2) + ')'
       + (forecastJoin.unmatchedNames.length ? ': ' + forecastJoin.unmatchedNames.join('; ') : ''));
@@ -4225,7 +4506,17 @@ function aiContext() {
   var dw = aiDashWin();
   var rows = dw ? dw.lastRows : AI_ROWS;
   var sh = aiSum(rows);
-  var fc = aiSum(AI_FROWS);
+  var fcRows = (dw && typeof dw.getFilteredF === 'function') ? dw.getFilteredF() : AI_FROWS;
+  var fc = aiSum(fcRows);
+  var fcByYear = {};
+  fcRows.forEach(function (r) {
+    var y = String(r[0] || '');
+    if (!fcByYear[y]) fcByYear[y] = { s: 0, c: 0, m: 0 };
+    fcByYear[y].s += r[5]; fcByYear[y].c += r[6]; fcByYear[y].m += r[7];
+  });
+  var fcYearText = Object.keys(fcByYear).sort().map(function (y) {
+    return y + ' sales=' + aiUsd(fcByYear[y].s) + ' cost=' + aiUsd(fcByYear[y].c) + ' margin=' + aiUsd(fcByYear[y].m);
+  }).join('; ');
   var months = Array.from(new Set(rows.map(function (r) { return r[1]; }))).filter(Boolean).sort();
   var byM = {}; rows.forEach(function (r) { byM[r[1]] = (byM[r[1]] || 0) + r[5]; });
   var monthly = months.slice(0, 24).map(function (m) { return m + ':' + aiUsd(byM[m] || 0); }).join(', ');
@@ -4234,13 +4525,15 @@ function aiContext() {
   L.push('CURRENT APP: MTC Performance Report - single-file interactive report. Answer only about this MTC report. The assistant is available on every tab.');
   L.push('UI_LANGUAGE: ' + (currentLang === 'zh' ? 'zh-Hant (reply in Traditional Chinese)' : 'en (reply in English)'));
   L.push('ACTIVE TAB: ' + aiActiveTab());
-  L.push('DATA PERIOD: ' + (AI_MONTHS[0] || '?') + ' to ' + (AI_MONTHS[AI_MONTHS.length - 1] || '?') + '; shipped ledger rows ' + AI_ROWS.length + '; forecast outstanding rows ' + AI_FROWS.length);
+  L.push('DATA PERIOD: filter months ' + (AI_MONTHS[0] || '?') + ' to ' + (AI_MONTHS[AI_MONTHS.length - 1] || '?') + ' (includes forecast Ship By Date months); shipped ledger rows ' + AI_ROWS.length + '; forecast outstanding rows ' + AI_FROWS.length);
   L.push('ACTIVE FILTERS (dashboard): ' + JSON.stringify(filters));
   L.push('SHIPPED (under filters): netSalesUsd=' + aiUsd(sh.sales) + ', netCostUsd=' + aiUsd(sh.cost) + ', netMarginUsd=' + aiUsd(sh.margin) + ', marginPct=' + (sh.sales ? (sh.margin / sh.sales * 100).toFixed(1) : '0') + '%');
-  L.push('FORECAST (full outstanding snapshot, Ship By Date basis, no commission yet): netSalesUsd=' + aiUsd(fc.sales) + ', netCostUsd=' + aiUsd(fc.cost) + ', netMarginUsd=' + aiUsd(fc.margin));
+  L.push('FORECAST (same Year/Month/Customer/Vendor/Country filters, Ship By Date, no commission yet): netSalesUsd=' + aiUsd(fc.sales) + ', netCostUsd=' + aiUsd(fc.cost) + ', netMarginUsd=' + aiUsd(fc.margin) + (fcYearText ? '; by year: ' + fcYearText : ''));
   if (AI_DOM) L.push('DOMESTIC (derived USD snapshot, MTC commission is EARNING not revenue): commissionUsd=' + aiUsd(AI_DOM.comm) + ', asOf=' + AI_DOM.asOf + '; domestic companies sales are NOT MTC revenue');
-  var totS = sh.sales + fc.sales + (AI_DOM ? AI_DOM.comm : 0), totC = sh.cost + fc.cost, totM = sh.margin + fc.margin + (AI_DOM ? AI_DOM.comm : 0);
-  L.push('TOTAL PERFORMANCE (Shipped + Forecast + Domestic commission): netSalesUsd=' + aiUsd(totS) + ', netCostUsd=' + aiUsd(totC) + ', netMarginUsd=' + aiUsd(totM) + ', marginPct=' + (totS ? (totM / totS * 100).toFixed(1) : '0') + '%');
+  var fcInTotalRows = fcRows.filter(function (r) { return String(r[0]) !== '2027'; });
+  var fcInTotal = aiSum(fcInTotalRows);
+  var totS = sh.sales + fcInTotal.sales + (AI_DOM ? AI_DOM.comm : 0), totC = sh.cost + fcInTotal.cost, totM = sh.margin + fcInTotal.margin + (AI_DOM ? AI_DOM.comm : 0);
+  L.push('TOTAL PERFORMANCE (Shipped + Forecast outstanding except 2027 + Domestic commission). 2027 outstanding is shown on the Forecast row and is excluded from this total: netSalesUsd=' + aiUsd(totS) + ', netCostUsd=' + aiUsd(totC) + ', netMarginUsd=' + aiUsd(totM) + ', marginPct=' + (totS ? (totM / totS * 100).toFixed(1) : '0') + '%');
   if (monthly) L.push('MONTHLY SHIPPED NET SALES (USD): ' + monthly);
   L.push('ALLOWED FILTER VALUES: Year=[' + AI_YEARS.join(', ') + '] Month=[' + AI_MONTHS.join(', ') + '] Country=[' + AI_COUNTRIES.join(', ') + '] Customer=[' + AI_CUSTS.slice(0, 40).join(', ') + '] Vendor=[' + AI_VENDS.slice(0, 40).join(', ') + ']');
   L.push('ACTION PROPOSALS: when a filter or navigation would help, add up to 3 lines AT THE END, each exactly one of: FILTER Year=<value> / FILTER Month=<value> / FILTER Country=<value> / FILTER Customer=<value> / FILTER Vendor=<value> / Tab=<Dashboard|Data|Forecast Data|Domestic|Exchange Rate>. Values must be copied EXACTLY from ALLOWED FILTER VALUES - never invent. Lines render as buttons; nothing changes until the user clicks.');
