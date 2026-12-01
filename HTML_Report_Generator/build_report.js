@@ -633,20 +633,40 @@ table.dataTable thead th { border-bottom: 1px solid var(--border); }
 #ctx-forecast, #ctx-total { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
 .ctx-year-line { display: block; line-height: 1.35; }
 #ctx-total .ctx-year-line { font-size: 14px; font-weight: 600; color: var(--text-muted); }
-/* Forecast index copy uses the same size and blue as the KPI figure (.kpi .value is 26px). */
-#ctx-forecast { font-size: 26px; font-weight: bold; letter-spacing: 0; text-transform: none; color: var(--accent); }
-#ctx-forecast .ctx-year-line { font-size: 26px; font-weight: bold; color: var(--accent); line-height: 1.3; }
+/* Forecast index words sit under the 26px KPI figures. The sentences and the
+   "2026 YEAR" labels are the words; the amounts stay at figure size. */
+#ctx-forecast { font-size: 16px; font-weight: 700; letter-spacing: 0; text-transform: none; color: var(--accent); }
+#ctx-forecast .ctx-year-line { font-size: 16px; font-weight: 700; color: var(--accent); line-height: 1.35; }
 .kpis-forecast { flex-wrap: nowrap; }
 .kpis-forecast .kpi { min-width: 0; flex: 1 1 0; padding: 16px 12px; }
 .kpis-forecast .fc-years {
-  display: block;
-  white-space: pre-line;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
   margin-top: 8px;
+  text-align: right;
+  white-space: normal;
+}
+.kpis-forecast .fc-year {
+  display: flex;
+  justify-content: flex-end;
+  align-items: baseline;
+  gap: 10px;
+  white-space: nowrap;
+}
+.kpis-forecast .fc-year-word {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: .04em;
+  line-height: 1.2;
+  color: var(--accent);
+}
+.kpis-forecast .fc-year-fig {
   font-size: 26px;
   font-weight: bold;
+  line-height: 1.15;
   color: var(--accent);
-  text-align: right;
-  line-height: 1.3;
   font-variant-numeric: tabular-nums;
 }
 `;
@@ -2266,7 +2286,9 @@ function setKpi(prefix, sales, cost, margin) {
   var me = document.getElementById(prefix + '-margin'); if (me) me.textContent = fmt(margin);
   var pe = document.getElementById(prefix + '-marginpct'); if (pe) pe.textContent = sales ? (margin / sales * 100).toFixed(1) + '%' : '-';
 }
-function forecastYearLine(rows, field) {
+function fillForecastYears(el, rows, field) {
+  if (!el) return;
+  el.textContent = '';
   var by = {};
   rows.forEach(function (r) {
     var y = String(r[0] || '');
@@ -2274,11 +2296,23 @@ function forecastYearLine(rows, field) {
     if (!by[y]) by[y] = { sales: 0, cost: 0, margin: 0 };
     by[y].sales += r[5]; by[y].cost += r[6]; by[y].margin += r[7];
   });
-  return Object.keys(by).sort().map(function (y) {
+  Object.keys(by).sort().forEach(function (y) {
     var b = by[y];
-    if (field === 'pct') return y + ' ' + t('ctxYearWord') + '  ' + (b.sales ? (b.margin / b.sales * 100).toFixed(1) + '%' : '-');
-    return y + ' ' + t('ctxYearWord') + '  ' + fmt(b[field]);
-  }).join('\\n');
+    var fig = field === 'pct'
+      ? (b.sales ? (b.margin / b.sales * 100).toFixed(1) + '%' : '-')
+      : fmt(b[field]);
+    var row = document.createElement('span');
+    row.className = 'fc-year';
+    var word = document.createElement('span');
+    word.className = 'fc-year-word';
+    word.textContent = y + ' ' + t('ctxYearWord');
+    var num = document.createElement('span');
+    num.className = 'fc-year-fig';
+    num.textContent = fig;
+    row.appendChild(word);
+    row.appendChild(num);
+    el.appendChild(row);
+  });
 }
 function renderSectionKpis() {
   var shipped = sumRows(lastRows);
@@ -2295,10 +2329,10 @@ function renderSectionKpis() {
   var costYears = document.getElementById('fc-cost-years');
   var marginYears = document.getElementById('fc-margin-years');
   var pctYears = document.getElementById('fc-marginpct-years');
-  if (salesYears) salesYears.textContent = forecastYearLine(fcRows, 'sales');
-  if (costYears) costYears.textContent = forecastYearLine(fcRows, 'cost');
-  if (marginYears) marginYears.textContent = forecastYearLine(fcRows, 'margin');
-  if (pctYears) pctYears.textContent = forecastYearLine(fcRows, 'pct');
+  fillForecastYears(salesYears, fcRows, 'sales');
+  fillForecastYears(costYears, fcRows, 'cost');
+  fillForecastYears(marginYears, fcRows, 'margin');
+  fillForecastYears(pctYears, fcRows, 'pct');
   var incS = document.getElementById('sec-shipped').checked,
       incF = document.getElementById('sec-forecast').checked,
       incD = document.getElementById('sec-domestic').checked;
